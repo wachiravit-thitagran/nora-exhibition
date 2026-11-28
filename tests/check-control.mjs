@@ -559,6 +559,33 @@ await b2.close();
 ok(await s2.evaluate(() => window.__GA) === 'skip:local',
    'เปิดจาก 127.0.0.1 (ทดสอบ/เครื่องตัวเอง) — ไม่ยิง Analytics');
 
+/* ---- หน้าสาธารณะบนมือถือต้องเบา (LITE) ----
+   ผู้ชมเปิด /exhibition/ ในมือถือแล้วกดถัดไปสักพัก Chrome iOS ขึ้น "ไม่สามารถเปิดหน้านี้ได้"
+   (หน่วยความจำเต็ม แบบเดียวกับภาพตัวอย่าง) — ต้องเหลือสไลด์เดียว ไม่มีแอนิเมชัน
+   และมี src เฉพาะวิดีโอในสไลด์ที่แสดง ออกจากหน้าแล้วต้องถอดคืนหมด */
+const phone = await b.newPage({ viewport:{width:390,height:844}, isMobile:true, hasTouch:true });
+phone.on('pageerror', e => fail.push('js error (มือถือ): ' + e.message));
+await phone.goto(base + '/index.html'); await phone.waitForTimeout(1500);
+const mob = await phone.evaluate(async () => {
+  const all = [...document.querySelectorAll('.slide')];
+  const vi = all.findIndex(s => s.querySelector('video'));
+  const vidOut = () => [...document.querySelectorAll('video[src]')].filter(v => !v.closest('.slide.on')).length;
+  show(vi); await new Promise(r => setTimeout(r, 400));
+  const onVid = document.querySelectorAll('.slide.on video[src]').length, outA = vidOut();
+  show(vi + 5); await new Promise(r => setTimeout(r, 400));
+  return { lite:document.documentElement.classList.contains('lite'),
+           motion:document.documentElement.classList.contains('motion'),
+           shown:all.filter(s => getComputedStyle(s).display !== 'none').length,
+           onVid, outA, outB:vidOut() };
+});
+ok(mob.lite && !mob.motion && mob.shown === 1 && mob.onVid > 0 && mob.outA === 0 && mob.outB === 0,
+   `หน้าสาธารณะบนมือถือแบบเบา — สไลด์เดียว ไม่มีแอนิเมชัน วิดีโอโหลดเฉพาะหน้าที่แสดง (${JSON.stringify(mob)})`);
+await phone.close();
+const desk = await mk('');
+ok(!(await desk.evaluate(() => document.documentElement.classList.contains('lite'))),
+   'หน้าสาธารณะบนคอมพิวเตอร์ยังเป็นแบบเต็ม (ไม่ใช่ lite)');
+await desk.close();
+
 // ---- ปิดรีเลย์แล้วสไลด์ต้องเล่นต่อได้ ----
 relay.kill();
 await new Promise(r => setTimeout(r, 800));
