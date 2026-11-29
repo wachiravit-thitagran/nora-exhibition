@@ -929,13 +929,26 @@ html.motion #curtain.open .cpanel.r{
 
 /* ---------- controls ---------- */
 #ui{
-  position:fixed;left:50%;bottom:28px;transform:translateX(-50%);
-  display:flex;align-items:center;gap:10px;
-  padding:10px 14px;border-radius:999px;
-  background:rgba(12,16,22,.84);backdrop-filter:blur(14px);
-  border:1px solid rgba(255,255,255,.14);
-  opacity:0;transition:opacity .3s;pointer-events:none;z-index:50;
+  position:fixed;right:0;top:50%;transform:translateY(-50%);
+  display:flex;align-items:center;
+  opacity:0;transition:opacity .3s,transform .25s ease;pointer-events:none;z-index:50;
 }
+/* ยุบ = เลื่อนตัวแผงออกนอกขอบขวา เหลือแค่แถบ .tab กว้าง 26px ให้กดขยายกลับ */
+#ui.mini{transform:translate(calc(100% - 26px),-50%)}
+#ui .body{
+  display:flex;flex-direction:column;gap:8px;width:184px;
+  max-height:calc(100vh - 32px);overflow-y:auto;
+  padding:12px;border-radius:16px 0 0 16px;
+  background:rgba(12,16,22,.84);backdrop-filter:blur(14px);
+  border:1px solid rgba(255,255,255,.14);border-right:0;
+}
+#ui .tab{
+  flex:0 0 26px;height:64px;padding:0;border-radius:10px 0 0 10px;
+  background:rgba(12,16,22,.84);border:1px solid rgba(255,255,255,.14);border-right:0;
+  color:var(--gold);font-size:16px;
+}
+#ui .tab::before{content:'›'}
+#ui.mini .tab::before{content:'‹'}
 #ui.show{opacity:1;pointer-events:auto}
 /* ป้ายตอนสั่งเต็มจอจาก controller แล้วเบราว์เซอร์ขอ "การกด" ก่อน
    ต้องเห็นชัดจากระยะไกลและอยู่เหนือทุกอย่าง คนคุมงานจะได้เดินไปกดได้ถูกจอ
@@ -960,10 +973,12 @@ html.nomotion #armfull{animation:none}
 }
 #ui button:hover{background:rgba(255,255,255,.22)}
 #ui button.on{background:var(--gold);color:#2E2405}
-#ui .sep{width:1px;height:22px;background:rgba(255,255,255,.18)}
-#ui .grp{display:flex;align-items:center;gap:10px}
+#ui .sep{height:1px;background:rgba(255,255,255,.18)}
+#ui .row{display:flex;gap:6px}
+#ui .row button{flex:1 1 auto;padding:9px 8px}
+#ui .grp{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 #ui [data-panels].hide{display:none}
-#ui .info{color:var(--gold);font-size:13px;font-weight:600;padding:0 10px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#ui .info{color:var(--gold);font-size:13px;font-weight:600;text-align:center;line-height:1.4;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -980,24 +995,32 @@ html.nomotion #armfull{animation:none}
 <!-- ไม่ใส่ไอคอน ⛶ ตรงนี้ — ฟอนต์ของสไลด์ไม่มีตัวนั้น ขึ้นเป็นกล่องสี่เหลี่ยม -->
 <div id="armfull"><span>กดปุ่มใดก็ได้<b> ที่จอนี้ </b>เพื่อเข้าเต็มจอ</span></div>
 
+<!-- แถบควบคุมชิดขอบขวา กดแถบเล็กด้านข้างเพื่อยุบ/ขยาย (จำไว้ต่อเครื่อง) -->
 <div id="ui">
-  <button data-act="prev">◀</button>
-  <button data-act="toggle">⏸ หยุด</button>
-  <button data-act="next">▶</button>
-  <span class="info" id="uiInfo">–</span>
-  <span class="sep"></span>
-  <button data-mode="0" data-fam="s" title="จอเดียว 16:9">16:9</button>
-  <button data-mode="w" data-fam="w" title="จอ 3 จอเรียงกัน จอละ 16:9">48:9 แบ่ง 3</button>
-  <span class="sep" data-panels></span>
-  <span class="grp" data-panels>
-    <button data-mode="0" title="เนื้อหาหลักจอเดียว ไม่แบ่งจอ">เดี่ยว</button>
-    <button data-mode="1" title="เฉพาะจอซ้าย">จอ 1</button>
-    <button data-mode="2" title="เฉพาะจอกลาง">จอ 2</button>
-    <button data-mode="3" title="เฉพาะจอขวา">จอ 3</button>
-  </span>
-  <span class="sep"></span>
-  <button data-act="full">⛶ เต็มจอ</button>
-  <button data-act="restart">↻ เริ่มใหม่</button>
+  <button class="tab" data-act="dock" title="ยุบ/ขยายแถบควบคุม" aria-expanded="true"></button>
+  <div class="body">
+    <span class="row">
+      <button data-act="prev">◀</button>
+      <button data-act="toggle">⏸ หยุด</button>
+      <button data-act="next">▶</button>
+    </span>
+    <span class="info" id="uiInfo">–</span>
+    <span class="sep"></span>
+    <span class="row">
+      <button data-mode="0" data-fam="s" title="จอเดียว 16:9">16:9</button>
+      <button data-mode="w" data-fam="w" title="จอ 3 จอเรียงกัน จอละ 16:9">48:9 แบ่ง 3</button>
+    </span>
+    <span class="sep" data-panels></span>
+    <span class="grp" data-panels>
+      <button data-mode="0" title="เนื้อหาหลักจอเดียว ไม่แบ่งจอ">เดี่ยว</button>
+      <button data-mode="1" title="เฉพาะจอซ้าย">จอ 1</button>
+      <button data-mode="2" title="เฉพาะจอกลาง">จอ 2</button>
+      <button data-mode="3" title="เฉพาะจอขวา">จอ 3</button>
+    </span>
+    <span class="sep"></span>
+    <button data-act="full">⛶ เต็มจอ</button>
+    <button data-act="restart">↻ เริ่มใหม่</button>
+  </div>
 </div>
 
 <script>
@@ -2806,7 +2829,14 @@ ui.addEventListener('click', e=>{
   if(a==='toggle') setPlaying(!playing);
   if(a==='restart' && !SYNC) show(0);
   if(a==='full'){ goFull(); }
+  if(a==='dock') dock(!ui.classList.contains('mini'));
 });
+function dock(mini){
+  ui.classList.toggle('mini', mini);
+  ui.querySelector('.tab').setAttribute('aria-expanded', String(!mini));
+  PREF.set('uimini', mini ? '1' : '');
+}
+dock(PREF.get('uimini', '') === '1');
 addEventListener('keydown', e=>{
   if(e.ctrlKey || e.metaKey || e.altKey) return;
   if(e.code==='Space'){ e.preventDefault(); setPlaying(!playing); }
