@@ -936,11 +936,12 @@ html.motion #curtain.open .cpanel.r{
   border:1px solid rgba(255,255,255,.14);
   opacity:0;transition:opacity .3s;pointer-events:none;z-index:50;
 }
-/* ยุบ = หุบปุ่มทั้งหมดเข้าด้านข้าง เหลือแค่ปุ่ม .tab ให้กดขยายกลับ */
+/* ยุบ = หุบปุ่มทั้งหมดเข้าด้านข้าง เหลือแค่ปุ่ม .tab ไปจอดมุมซ้ายล่าง
+   ขยายแล้วกลับมากลางจอ */
 #ui .body{display:flex;align-items:center;gap:10px;max-width:1400px;overflow:hidden;
   transition:max-width .3s ease}
 #ui.mini .body{max-width:0}
-#ui.mini{gap:0}
+#ui.mini{gap:0;left:28px;transform:none}
 #ui .tab{padding:9px 12px;color:var(--gold)}
 #ui .tab::before{content:'‹'}
 #ui.mini .tab::before{content:'›'}
